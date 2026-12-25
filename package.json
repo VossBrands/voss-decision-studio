@@ -1,0 +1,15 @@
+{
+  "name": "voss-decision-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private local-first weighted decision workbench prototype",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "preview": "node src/preview.mjs"
+  }
+}
