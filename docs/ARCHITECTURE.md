@@ -31,6 +31,9 @@ credential management, account system or telemetry in scope.
 | `src/visuals.mjs` | Score, uncertainty, evidence and sensitivity views |
 | `src/report.mjs` | Deterministic self-contained Markdown and JSON reports |
 | `src/app.mjs` | Workspace controller, page state, import, export, preset selection |
+| `src/guard.mjs` | Baseline validation, explicit policy evaluation, deterministic change report |
+| `src/guard-ui.mjs` | Local baseline lifecycle and live verdict for committed editor state |
+| `scripts/decision-guard.mjs` | Bounded local-file CLI with machine-readable output and exit codes |
 | `src/preview.mjs` | Local preview, constrained static resource delivery |
 | `index.html`, `styles.css` | Static shell and responsive presentation |
 
@@ -119,6 +122,60 @@ uncertainty, and does not present user text as a link.
 The exports are decision assessments, not approvals. A JSON assessment is
 not the same shape as the raw importable decision document. Use document export for reimporting; use reports for
 evidence and communication.
+
+## Decision Regression Guard v0.2
+
+The guard is a separate evaluator on top of the stable v1 decision model.
+It stores a normalized baseline document and an explicit policy, then
+evaluates a separately normalized candidate. The existing scoring engine,
+not a second ranking algorithm or language model, computes the results.
+Guard output contains only an assessment summary, named check results and
+identity-based cell change fields.
+
+```text
+             baseline v1 + policy           candidate v1
+                     |                           |
+                     v                           v
+                 validate                     validate
+                     |                           |
+                     +------- compare definition-+
+                     |                           |
+                     v                           v
+              evaluate baseline            evaluate candidate
+                     |                           |
+                     +--------- assert policy ---+
+                                  |
+                       pass or review + changes
+```
+
+The baseline is strictly validated and must pass its own selected policy.
+Definition comparison uses identity and field equality; array order is
+not itself drift. Titles/context, criterion membership and definition, and
+option membership, names and option notes are invariant. Rating values,
+explicit range endpoints and rating evidence notes may evolve and are
+tracked by option/criterion pair and changed field names. Review the raw
+document diff separately because the cell report enumerates rating changes,
+not a complete document diff.
+
+The guard tests positive total weight, adequate ready alternatives, no
+incomplete or threshold-uncertain rows, a finite score for the selected
+alternative, unique point leadership and a requested minimum score margin.
+Optional checks require the engine's conditional robust leadership and
+nonblank evidence notes for active selected ratings. Passing the evidence
+check verifies text presence, not accuracy, authenticity or completeness
+of due diligence. The baseline does not establish authorization or a
+digital signature.
+
+The browser retains one baseline in memory across committed decision
+changes and example switches. It requires explicit baseline creation and
+prevents creation or report export against uncommitted edits. There is no
+automatic storage or external service. The baseline can be exported as a
+separate, versioned document and imported after validation.
+
+The CLI processes bounded UTF-8 data from regular local files only and
+does not write or replace the baseline. It evaluates the same policy as
+the browser. For precise schema, checks and exit codes see
+[GUARD-CONTRACT.md](../GUARD-CONTRACT.md) and [Decision Regression Guard](DECISION-GUARD.md).
 
 ## Optional development agent workflow
 

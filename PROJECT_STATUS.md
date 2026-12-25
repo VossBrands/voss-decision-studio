@@ -1,8 +1,6 @@
 # Project status
 
-**Private prototype.** Local development and verification of an original
-weighted decision workbench. No publication, public distribution license
-or remote deployment is authorized within this prototype scope.
+**Experimental v0.2 release candidate.** The original v0.1 prototype was private; the owner subsequently authorized end-to-end validation and release subject to quality and privacy gates.
 
 ## Acceptance evidence
 
@@ -35,3 +33,6 @@ Integrated candidate: 83/83 automated tests passed under Node 24.24.0 (Linux clo
 
 No real-world market comparisons, network evidence evaluation, account
 system, paid services, external dependencies or autonomous decision approval.
+
+## v0.2
+The regression guard and strict JSON parser passed integrated tests, direct CLI examples and real local/standalone browser smoke. See [validation](docs/VALIDATION.md) and [prior-art review](docs/PRIOR-ART.md). The candidate may be published only after exact CI and source/history audit, and actual hosting must be verified separately.
