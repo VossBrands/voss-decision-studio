@@ -1,0 +1,17 @@
+node_modules/
+coverage/
+dist/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.audit-output/
+test-output/
+reports/
+private-documents/
