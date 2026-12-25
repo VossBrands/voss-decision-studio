@@ -3,7 +3,7 @@ import {readFile,lstat} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const allowed=new Map([['/','index.html'],['/index.html','index.html'],['/styles.css','styles.css'],...['app','model','engine','editor','visuals','report'].map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
+const allowed=new Map([['/','index.html'],['/index.html','index.html'],['/styles.css','styles.css'],...['app','model','engine','editor','visuals','report','guard','guard-ui','json-strict'].map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
 const mimetype=p=>p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8';
 export function createPreview(){return http.createServer(async(req,res)=>{
  res.setHeader('Content-Security-Policy',"default-src 'none';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'none';base-uri 'none';object-src 'none';frame-ancestors 'none';form-action 'none'");

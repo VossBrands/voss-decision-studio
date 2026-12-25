@@ -3,6 +3,7 @@ import {evaluate,sensitivity} from './engine.mjs';
 import {markdownReport,jsonReport} from './report.mjs';
 import {mountEditor} from './editor.mjs';
 import {mountVisuals} from './visuals.mjs';
+import {mountGuard} from './guard-ui.mjs';
 const el=(tag,attrs={},...children)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else n.setAttribute(k,v);}for(const child of children)n.append(typeof child==='string'?document.createTextNode(child):child);return n;};
 const button=(text,fn,cls='')=>{const n=el('button',{type:'button',class:'button '+cls,text});n.addEventListener('click',fn);return n;};
 const option=(value,text)=>el('option',{value,text});
@@ -24,11 +25,14 @@ const heading=(name,sub)=>el('div',{class:'panel-heading'},el('h2',{text:name}),
 const editorPanel=el('section',{class:'panel editor-panel',id:'decision-inputs'},heading('Decision inputs','Document alternatives, criteria, rating intervals, and evidence. Apply each change to recalculate.'),el('div',{class:'control-row'},button('Discard unapplied edits',()=>{editor.render(doc);revision++;announce('Unapplied form edits discarded; committed decision retained.');}),button('Start a blank decision',()=>replace({version:1,title:'Untitled decision',context:'State the problem and constraints.',criteria:[],options:[],ratings:[]},'Started a blank decision.'))),editorHost);
 const insightsPanel=el('section',{class:'panel insights-panel',id:'decision-insights'},heading('Evidence and trade-offs','Scores are scenarios based on entered assumptions, not an automated approval.'),el('div',{class:'control-row'},el('label',{class:'field'},el('span',{text:'Vary criterion weight'}),criterionSelect),button('Export analysis',()=>{if(!guardDraft())return;try{download(jsonReport(doc,result),'decision-analysis.json','application/json');}catch(e){announce(errorText(e));}})),visualHost);
 const brand=el('div',{class:'brand'},el('span',{class:'brand-mark','aria-hidden':'true'}),el('div',{},el('p',{class:'eyebrow',text:'VOSS LABS / ENGINEERING INTELLIGENCE'}),el('h1',{text:'Decision Studio'}),el('p',{class:'subtitle',text:'A decision you can defend.'})));
-const hero=el('section',{class:'panel decision-hero'},el('div',{class:'hero-copy'},el('p',{class:'eyebrow',text:'DECISION WORKSPACE'}),title,description,el('div',{class:'jump-links'},el('a',{href:'#decision-inputs',text:'Edit inputs'}),el('a',{href:'#decision-insights',text:'Explore results'}))),metrics);
-const footer=el('footer',{class:'footer'},el('span',{text:'Voss Decision Studio · Private prototype'}),el('span',{text:'Local, deterministic calculations · No uploads · Export to retain your work'}));
-document.querySelector('#app').append(el('div',{class:'app-shell'},el('header',{class:'topbar'},brand,toolbar),hero,el('main',{class:'workspace'},editorPanel,insightsPanel),status,footer));
+const hero=el('section',{class:'panel decision-hero'},el('div',{class:'hero-copy'},el('p',{class:'eyebrow',text:'DECISION WORKSPACE'}),title,description,el('div',{class:'jump-links'},el('a',{href:'#decision-inputs',text:'Edit inputs'}),el('a',{href:'#decision-insights',text:'Explore results'}),el('a',{href:'#decision-guard',text:'Regression guard'}))),metrics);
+const guardHost=el('div',{class:'guard-host'});
+const guardPanel=el('section',{class:'panel guard-panel',id:'decision-guard'},heading('Decision Regression Guard','Freeze a reviewed baseline and see when a new assumption or result requires review. Export the same baseline to verify a candidate in CI.'),guardHost);
+const footer=el('footer',{class:'footer'},el('span',{text:'Voss Decision Studio · v0.2 experimental'}),el('span',{text:'Local, deterministic calculations · No uploads · Export to retain your work'}));
+document.querySelector('#app').append(el('div',{class:'app-shell'},el('header',{class:'topbar'},brand,toolbar),hero,guardPanel,el('main',{class:'workspace'},editorPanel,insightsPanel),status,footer));
 const visuals=mountVisuals(visualHost);
 const editor=mountEditor(editorHost,{onChange(next){try{doc=normalizeDocument(next);revision++;renderAnalysis();announce('Decision updated. Analysis recalculated.');}catch(e){announce(errorText(e));}}});
+const regressionGuard=mountGuard(guardHost,{onDownload:download,canUse:guardDraft,onStatus:announce});
 function errorText(e){return typeof e?.message==='string'?e.message.slice(0,200):'Operation rejected.';}
 function announce(s){status.textContent=s;}
 function guardDraft(){if(editor.hasPendingEdits?.()){announce('Unapplied edits exist. Apply the forms or use Discard unapplied edits first.');return false;}return true;}
@@ -45,6 +49,7 @@ function renderAnalysis(){try{
  if(criterionId)criterionSelect.value=criterionId;criterionSelect.disabled=!criterionId;
  const chart=criterionId?sensitivity(doc,criterionId):null;
  visuals.render({doc,result,sensitivity:chart});
+ regressionGuard.render(doc);
  }catch(e){announce('Analysis unavailable: '+errorText(e));}}
 window.addEventListener('pagehide',()=>{if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=null;}});
 editor.render(doc);renderAnalysis();

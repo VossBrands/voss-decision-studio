@@ -5,21 +5,21 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const order=['model','engine','report','editor','visuals','app'];
+const order=['json-strict','model','engine','report','editor','visuals','guard','guard-ui','app'];
 export async function buildStandalone() {
  let js='';
  for(const name of order){
   let source=await readFile(resolve(root,'src',name+'.mjs'),'utf8');source=source.replace(/\r\n?/g,'\n');
   const exports=[];
-  source=source.replace(/^import\s+\{([\s\w,]+)\}\s+from\s+['"]\.\/([a-z]+)\.mjs['"];?\s*$/gm,(_m,names,dep)=>{
+  source=source.replace(/^import\s+\{([\s\w,]+)\}\s+from\s+['"]\.\/([a-z-]+)\.mjs['"];?\s*$/gm,(_m,names,dep)=>{
    if(!order.includes(dep)||order.indexOf(dep)>=order.indexOf(name))throw Error('Unexpected module dependency');
    if(!names.split(',').every(n=>/^\s*[A-Za-z_$][\w$]*\s*$/.test(n)))throw Error('Unsupported import syntax');
-   return 'const {'+names+'}=modules.'+dep+';';
+   return 'const {'+names+'}=modules['+JSON.stringify(dep)+'];';
   });
   source=source.replace(/^export\s+(?=(?:async\s+)?function\s+([\w$]+)|(?:const|let|class)\s+([\w$]+))/gm,(_m,fn,v)=>{exports.push(fn??v);return '';});
   if(/^\s*(?:import|export)\s/m.test(source))throw Error('Unsupported module syntax');
   if(!exports.every(x=>/^[A-Za-z_$][\w$]*$/.test(x)))throw Error('Unexpected export');
-  js+='modules.'+name+'=(()=>{\n'+source+'\nreturn Object.freeze({'+exports.join(',')+'});\n})();\n';
+  js+='modules['+JSON.stringify(name)+']=(()=>{\n'+source+'\nreturn Object.freeze({'+exports.join(',')+'});\n})();\n';
  }
  js='const modules=Object.create(null);\n'+js;
  const css=(await readFile(resolve(root,'styles.css'),'utf8')).replace(/\r\n?/g,'\n');

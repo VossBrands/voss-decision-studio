@@ -49,10 +49,30 @@ try{
  await key('criterion:throughput:min','100000');assert.equal(await lead(),'Distributed document store');assert.ok(await evalPage("document.querySelector('.editor-help').textContent.includes('not applied')"));await click('Discard unapplied edits');
  await choose('Choose example','hosting');await click('Load example');assert.ok(await evalPage("document.body.textContent.includes('Incomplete') || document.body.textContent.includes('incomplete')"));assert.ok(await evalPage("document.body.textContent.includes('threshold')"));
  await choose('Choose example','workflow');await click('Load example');assert.equal(await lead(),'Staged review and automated checks');assert.ok(await evalPage("document.body.textContent.includes('Robust under supplied ranges')"));
+ const verdict=()=>evalPage("document.querySelector('.guard-verdict > h3')?.textContent");
+ assert.equal(await verdict(),'No baseline loaded');
+ await evalPage("(()=>{const f=document.querySelector('.guard-policy');f.querySelector('[aria-label=\"Minimum point-score margin\"]').value='5';for(const x of f.querySelectorAll('input[type=checkbox]'))x.checked=true;f.requestSubmit();return true})()");
+ assert.equal(await verdict(),'PASS · policy holds');
+ await evalPage("document.querySelector('#decision-guard').scrollIntoView({block:'start'})");await nap(100);
+ const passShot=await command('Page.captureScreenshot',{format:'png'});await writeFile(join(out,'decision-guard-pass.png'),Buffer.from(passShot.data,'base64'));
+ await command('Page.setDownloadBehavior',{behavior:'allow',downloadPath:out});await click('Export baseline');
+ let baseline;for(let i=0;i<50;i++){try{baseline=JSON.parse(await readFile(join(out,'decision-baseline.json'),'utf8'));break;}catch{await nap(100);}}
+ assert.equal(baseline?.policy.selectedId,'staged');assert.equal(baseline.policy.requireRobust,true);
+ await evalPage("(()=>{const get=k=>[...document.querySelectorAll('[data-focus-key]')].find(x=>x.getAttribute('data-focus-key')===k);get('rating:staged:audit:value').value='50';get('rating:staged:audit:low').value='40';get('rating:staged:audit:high').value='60';get('rating:staged:audit:value').closest('form').requestSubmit();return true})()");
+ assert.equal(await verdict(),'REVIEW · policy needs attention');
+ await evalPage("document.querySelector('#decision-guard').scrollIntoView({block:'start'})");await nap(100);
+ const reviewShot=await command('Page.captureScreenshot',{format:'png'});await writeFile(join(out,'decision-guard-review.png'),Buffer.from(reviewShot.data,'base64'));
+ await click('Export guard report');let guardReport;for(let i=0;i<50;i++){try{guardReport=JSON.parse(await readFile(join(out,'decision-guard-report.json'),'utf8'));break;}catch{await nap(100);}}
+ assert.equal(guardReport?.verdict,'review');assert.equal(guardReport?.checks.find(x=>x.code==='definition').status,'pass');assert.equal(guardReport?.checks.find(x=>x.code==='unique-leader').status,'review');
+ await click('Load example');assert.equal(await verdict(),'PASS · policy holds');
+ await click('Clear baseline');assert.equal(await verdict(),'No baseline loaded');
+ await evalPage("(()=>{const x=document.querySelector('input[aria-label=\"Import baseline JSON file\"]');const d=new DataTransfer();d.items.add(new File(["+JSON.stringify(JSON.stringify(baseline))+"],'baseline.json',{type:'application/json'}));x.files=d.files;x.dispatchEvent(new Event('change',{bubbles:true}));return true})()");await nap(250);
+ assert.equal(await verdict(),'PASS · policy holds');
+
  await command('Page.setDownloadBehavior',{behavior:'allow',downloadPath:out});await click('Export ADR');await click('Export project');
  let report,project;for(let i=0;i<50;i++){try{report=await readFile(join(out,'decision-record.md'),'utf8');project=JSON.parse(await readFile(join(out,'decision.json'),'utf8'));break;}catch{await nap(100);}}
  assert.ok(report?.includes('Staged review and automated checks'));assert.equal(project?.title,'Choose a release approval workflow');
- const importDoc=async data=>{await evalPage("(()=>{const x=document.querySelector('input[type=file]');const d=new DataTransfer();d.items.add(new File(["+JSON.stringify(JSON.stringify(data))+"],'synthetic.json',{type:'application/json'}));x.files=d.files;x.dispatchEvent(new Event('change',{bubbles:true}));return true})()");await nap(200);};
+ const importDoc=async data=>{await evalPage("(()=>{const x=document.querySelector('input[aria-label=\"Import decision JSON\"]');const d=new DataTransfer();d.items.add(new File(["+JSON.stringify(JSON.stringify(data))+"],'synthetic.json',{type:'application/json'}));x.files=d.files;x.dispatchEvent(new Event('change',{bubbles:true}));return true})()");await nap(200);};
  await importDoc({version:999});assert.ok(await evalPage("document.querySelector('.statusline').textContent.includes('Import rejected')"));assert.equal(await lead(),'Staged review and automated checks');
  await importDoc(project);assert.ok(await evalPage("document.querySelector('.statusline').textContent.includes('Decision imported')"));
  await click('Start a blank decision');assert.equal(await lead(),'No eligible result');
@@ -62,7 +82,7 @@ try{
  assert.ok(await evalPage("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"));
  await evalPage("window.scrollTo(0,0)");await nap(100);const mobile=await command('Page.captureScreenshot',{format:'png'});await writeFile(join(out,'decision-mobile.png'),Buffer.from(mobile.data,'base64'));
  await command('Page.navigate',{url:offlineUrl});await waitReady();assert.equal(await lead(),'Embedded store');
- await key('criterion:throughput:weight','100');assert.equal(await lead(),'Distributed document store');
+ await key('criterion:throughput:weight','100');assert.equal(await lead(),'Distributed document store');await click('Load example');await click('Create baseline');assert.equal(await verdict(),'PASS · policy holds');await key('criterion:throughput:weight','100');assert.equal(await verdict(),'REVIEW · policy needs attention');
  const nonlocal=network.filter(u=>!permitted(u));assert.equal(nonlocal.length,0);assert.equal(blocked.length,0);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({ok:true,requests:network.length,external:nonlocal.length,blocked:blocked.length,errors:errors.length,verified:'default score, weight change, invalid edit, missing/uncertain, robust comparison, import/export, blank and add, narrow viewport, offline HTML'}));
+ console.log(JSON.stringify({ok:true,requests:network.length,external:nonlocal.length,blocked:blocked.length,errors:errors.length,verified:'default score, weight change, invalid edit, missing/uncertain, robust comparison, import/export, blank and add, narrow viewport, baseline create/export/import and regression review, offline HTML guard'}));
 }finally{try{ws?.close()}catch{}child.kill();await new Promise(r=>server.close(r));}
