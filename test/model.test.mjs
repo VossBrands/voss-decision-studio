@@ -335,3 +335,13 @@ test('presets are complete fictional validated templates and copied before edits
   assert.ok(PRESETS.hosting.ratings.some(r => r.value === null && r.evidence.includes('Not estimated')));
   assert.ok(PRESETS.hosting.ratings.some(r => r.value !== null && r.low === null && r.high === null));
 });
+
+test('decision import rejects duplicate literal and escaped object keys', () => {
+  const raw = stringifyDocument(PRESETS.database);
+  const duplicated = raw.replace('"version": 1', '"version": 1, "version": 1');
+  assert.throws(() => parseDocument(duplicated));
+  const escaped = raw.replace('"version": 1', '"version": 1, "\\u0076ersion": 1');
+  assert.throws(() => parseDocument(escaped));
+  const nested = raw.replace('"weight": 40', '"weight": 40, "weight": 1');
+  assert.throws(() => parseDocument(nested));
+});

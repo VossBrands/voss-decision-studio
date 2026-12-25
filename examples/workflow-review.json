@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": "Choose a release approval workflow",
+  "context": "Fictional team exercise using invented rehearsal outcomes. Compare the time spent on review, the fraction of release artifacts covered by audit records, time to reverse a change, and engineering effort. Use actual team observations before making any real decision.",
+  "criteria": [
+    {
+      "id": "review",
+      "name": "Review duration",
+      "direction": "cost",
+      "weight": 20,
+      "min": 0,
+      "max": 120,
+      "threshold": null,
+      "unit": "minutes"
+    },
+    {
+      "id": "audit",
+      "name": "Audit coverage",
+      "direction": "benefit",
+      "weight": 35,
+      "min": 0,
+      "max": 100,
+      "threshold": 75,
+      "unit": "%"
+    },
+    {
+      "id": "rollback",
+      "name": "Rollback duration",
+      "direction": "cost",
+      "weight": 30,
+      "min": 0,
+      "max": 60,
+      "threshold": 30,
+      "unit": "minutes"
+    },
+    {
+      "id": "effort",
+      "name": "Workflow setup effort",
+      "direction": "cost",
+      "weight": 15,
+      "min": 0,
+      "max": 10,
+      "threshold": null,
+      "unit": "person-days"
+    }
+  ],
+  "options": [
+    {
+      "id": "manual",
+      "name": "Manual sign-off",
+      "note": "One reviewer records approval in a shared checklist."
+    },
+    {
+      "id": "staged",
+      "name": "Staged review and automated checks",
+      "note": "A structured candidate review with synthetic gates and rollback drill."
+    },
+    {
+      "id": "parallel",
+      "name": "Parallel specialist approvals",
+      "note": "Independent reviewers provide parallel technical and operational approval."
+    }
+  ],
+  "ratings": [
+    {
+      "optionId": "manual",
+      "criterionId": "review",
+      "value": 60,
+      "low": 50,
+      "high": 80,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented manual approval rehearsal."
+    },
+    {
+      "optionId": "manual",
+      "criterionId": "audit",
+      "value": 65,
+      "low": 55,
+      "high": 70,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented audit record coverage; deliberately below threshold."
+    },
+    {
+      "optionId": "manual",
+      "criterionId": "rollback",
+      "value": 40,
+      "low": 35,
+      "high": 50,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented restoration rehearsal; deliberately outside threshold."
+    },
+    {
+      "optionId": "manual",
+      "criterionId": "effort",
+      "value": 2,
+      "low": 1,
+      "high": 3,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented configuration estimate."
+    },
+    {
+      "optionId": "staged",
+      "criterionId": "review",
+      "value": 35,
+      "low": 30,
+      "high": 42,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented candidate review rehearsal."
+    },
+    {
+      "optionId": "staged",
+      "criterionId": "audit",
+      "value": 50,
+      "low": 40,
+      "high": 60,
+      "evidence": "Synthetic regression: assumed audit coverage fell below the required threshold."
+    },
+    {
+      "optionId": "staged",
+      "criterionId": "rollback",
+      "value": 8,
+      "low": 6,
+      "high": 10,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented restoration rehearsal."
+    },
+    {
+      "optionId": "staged",
+      "criterionId": "effort",
+      "value": 5,
+      "low": 4,
+      "high": 6,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented configuration estimate."
+    },
+    {
+      "optionId": "parallel",
+      "criterionId": "review",
+      "value": 80,
+      "low": 70,
+      "high": 95,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented specialist approval rehearsal."
+    },
+    {
+      "optionId": "parallel",
+      "criterionId": "audit",
+      "value": 85,
+      "low": 80,
+      "high": 89,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented audit record coverage."
+    },
+    {
+      "optionId": "parallel",
+      "criterionId": "rollback",
+      "value": 24,
+      "low": 20,
+      "high": 28,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented restoration rehearsal."
+    },
+    {
+      "optionId": "parallel",
+      "criterionId": "effort",
+      "value": 8,
+      "low": 7,
+      "high": 9,
+      "evidence": "Fictional planning estimate; replace with own evidence. Invented configuration estimate."
+    }
+  ]
+}

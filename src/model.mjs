@@ -1,3 +1,4 @@
+import { parseStrictJson } from './json-strict.mjs';
 /** Versioned decision document format. All inputs are data, never executable. */
 const IMPORT_MAX_BYTES = 128 * 1024;
 const NUMBER_LIMIT = 1e9;
@@ -149,7 +150,7 @@ export function parseDocument(input) {
   }
   let parsed;
   try {
-    parsed = JSON.parse(input);
+    parsed = parseStrictJson(input);
   } catch {
     reject('Invalid decision JSON.');
   }
