@@ -1,0 +1,15 @@
+{
+  "name": "voss-decision-studio",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local-first weighted decision workbench and regression guard",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "preview": "node src/preview.mjs"
+  }
+}

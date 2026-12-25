@@ -2,9 +2,9 @@
 
 ## Scope
 
-This is an independent private prototype. Do not publish it, open the
-repository to the public, assign a distribution license, or deploy it until
-the owner explicitly validates that scope. Use only original source and
+This is an independent original project. Publish or deploy only within explicitly
+owner-authorized release scope after the evidence and privacy gates pass.
+The MIT license covers this repository only. Use only original source and
 fictional examples. No other private or third-party project is a source.
 
 ## Workflow
