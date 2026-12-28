@@ -9,6 +9,10 @@ selected decision into a versioned, rerunnable regression guard.
 vendor evaluations. The tool is for structured decision support, not
 automatic decision-making or a guarantee of the best outcome.
 
+[Try the public experimental v0.2 demo](https://vossbrands.github.io/voss-decision-studio/)
+· [v0.2.0 prerelease and verification](https://github.com/VossBrands/voss-decision-studio/releases/tag/v0.2.0).
+The public demo serves the static application; decision processing remains local.
+
 ## Start locally
 
 Use a trusted checkout and an existing Node.js 22+ runtime. The browser
